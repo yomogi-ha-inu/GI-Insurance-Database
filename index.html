@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GI Insurance Database</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26354d;--text:#e8eef8;--muted:#91a2bc;--accent:#5eead4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:26px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#14233a,#0b1220)}
+h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1280px;margin:auto;padding:24px clamp(12px,3vw,30px)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.metric,.filters,.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.metric{padding:16px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:4px}
+.filters{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+input,select,button{background:#0b1424;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;width:100%;font:inherit}
+button{cursor:pointer;background:#17334a;border-color:#2c5667}button:hover{border-color:var(--accent)}
+.actions{display:flex;gap:8px;align-items:center}.actions button{width:auto}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#b8c9df;background:#17243a;position:sticky;top:0}tbody tr:hover{background:#17263b}.muted{color:var(--muted)}.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#20384b;color:#b9f6ee;font-size:12px}
+footer{color:var(--muted);font-size:12px;margin:14px 2px}.empty{text-align:center;padding:36px;color:var(--muted)}
+</style></head>
+<body>
+<header><h1>GI Insurance Database</h1><p>消化器領域・医療機器の保険適用情報を整理するための試作データベース</p></header>
+<main>
+<section class="metrics">
+<div class="metric"><small>登録製品</small><strong id="total">—</strong></div>
+<div class="metric"><small>メーカー数</small><strong id="makers">—</strong></div>
+<div class="metric"><small>保険適用区分</small><strong id="cats">—</strong></div>
+<div class="metric"><small>最終データ更新</small><strong id="updated" style="font-size:18px">—</strong></div>
+</section>
+<section class="filters">
+<input id="q" placeholder="製品名・機能区分・関連項目で検索">
+<select id="maker"><option value="">メーカー（すべて）</option></select>
+<select id="category"><option value="">区分（すべて）</option></select>
+<select id="year"><option value="">適用年（すべて）</option></select>
+<div class="actions"><button id="reset">条件リセット</button><button id="export">CSV出力</button></div>
+</section>
+<section class="tablewrap"><table><thead><tr>
+<th>製品名</th><th>メーカー</th><th>保険適用日</th><th>区分</th><th>機能区分 / 償還価格</th><th>GI分類</th><th>関連算定項目</th><th>出典</th>
+</tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden>条件に一致するデータがありません。</div></section>
+<footer>試作版。掲載情報は必ず公的通知・原資料で確認してください。GI分類は整理用タグであり、公式分類ではありません。</footer>
+</main>
+<script>
+let all=[];
+const $=id=>document.getElementById(id);
+const fields=["product_name","manufacturer","insurance_start_date","category","function_category","reimbursement_price","gi_taxonomy","related_billing_item","source_url"];
+const fmtPrice=v=>v==null||v===""?"—":Number(v).toLocaleString("ja-JP")+"円";
+function unique(key){return [...new Set(all.map(x=>x[key]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ja"))}
+function fillSelect(id,key,label){const s=$(id);unique(key).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.append(o)})}
+function updateMetrics(){ $("total").textContent=all.length;$("makers").textContent=unique("manufacturer").length;$("cats").textContent=unique("category").length;$("updated").textContent=all.reduce((m,x)=>x.updated_at&&x.updated_at>m?x.updated_at:m,"—")}
+function filtered(){let q=$("q").value.toLowerCase();return all.filter(x=>
+(!q||["product_name","function_category","related_billing_item","gi_taxonomy"].some(k=>(x[k]||"").toLowerCase().includes(q)))&&
+(!$("maker").value||x.manufacturer===$("maker").value)&&(!$("category").value||x.category===$("category").value)&&
+(!$("year").value||(x.insurance_start_date||"").startsWith($("year").value)))}
+function render(){let data=filtered();$("rows").innerHTML="";data.forEach(x=>{let tr=document.createElement("tr");fields.forEach(k=>{let td=document.createElement("td");if(k==="source_url"&&x[k]){let a=document.createElement("a");a.href=x[k];a.target="_blank";a.rel="noopener";a.textContent="通知・原資料";a.style.color="#5eead4";td.append(a)}else if(k==="category"){let span=document.createElement("span");span.className="tag";span.textContent=x[k]||"—";td.append(span)}else td.textContent=k==="reimbursement_price"?fmtPrice(x[k]):(x[k]||"—");tr.append(td)});$("rows").append(tr)});$("empty").hidden=data.length!==0}
+function exportCsv(){let data=filtered();let csv=[fields.join(","),...data.map(x=>fields.map(k=>{let v=k==="reimbursement_price"?x[k]:x[k];return '"'+String(v??"").replace(/"/g,'""')+'"'}).join(","))].join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gi_insurance_filtered.csv";a.click();URL.revokeObjectURL(a.href)}
+fetch("./data.json").then(r=>r.json()).then(d=>{all=d.records||[];updateMetrics();fillSelect("maker","manufacturer");fillSelect("category","category");unique("insurance_start_date").map(v=>v.slice(0,4)).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;$("year").append(o)});render()}).catch(()=>{$("empty").hidden=false;$("empty").textContent="data.jsonを読み込めません。READMEを確認してください。"});
+["q","maker","category","year"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+$("reset").onclick=()=>{["q","maker","category","year"].forEach(id=>$(id).value="");render()};$("export").onclick=exportCsv;
+</script></body></html>
