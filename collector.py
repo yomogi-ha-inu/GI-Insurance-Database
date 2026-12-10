@@ -1,143 +1,76 @@
 #!/usr/bin/env python3
-"""
-GI Insurance Database collector.
-Fetches MHLW R8 medical-device insurance applicability notice links,
-downloads PDFs, extracts text, heuristically parses rows, and flags GI-related records.
-Run: python collector.py
-Dependencies: requests, beautifulsoup4, pdfplumber
-"""
-import re, json, hashlib, datetime, pathlib, urllib.parse
-import requests
-from bs4 import BeautifulSoup
-
-OUT = pathlib.Path("data")
-PDF_DIR = OUT / "source_pdfs"
-OUT.mkdir(exist_ok=True)
-PDF_DIR.mkdir(exist_ok=True)
-# MHLW FY2026 revision page (monthly notices); maintain this URL if page structure changes.
-SOURCE_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000188411_00074.html"
-GI_TERMS = [
-    "内視鏡", "消化器", "胆道", "胆管", "膵", "胃", "食道", "大腸", "十二指腸",
-    "ERCP", "EUS", "ESD", "EMR", "EST", "ステント", "ドレナージ", "消化管",
-    "生検", "止血", "結石", "乳頭", "カテーテル", "ガイドワイヤ", "スネア",
-    "バルーン", "砕石", "瘻孔", "経鼻", "PEG", "PTBD", "PTGBD"
-]
-HEADERS={"User-Agent":"GIInsuranceDatabaseCollector/0.1 (research tool)"}
-
-def fetch_page(url):
-    r=requests.get(url,headers=HEADERS,timeout=30)
-    r.raise_for_status()
-    # MHLW pages generally UTF-8
-    r.encoding=r.apparent_encoding or "utf-8"
-    return r.text
-
-def find_notice_links(html):
-    soup=BeautifulSoup(html,"html.parser")
-    found=[]
-    for a in soup.find_all("a",href=True):
-        title=" ".join(a.get_text(" ",strip=True).split())
-        href=urllib.parse.urljoin(SOURCE_URL,a["href"])
-        context=" ".join(a.parent.get_text(" ",strip=True).split()) if a.parent else title
-        if ".pdf" not in href.lower(): continue
-        if "医療機器の保険適用について" not in title and "医療機器の保険適用について" not in context: continue
-        # Exclude generic guidebook PDFs; keep monthly notification and corrections
-        if "ガイドブック" in title: continue
-        kind="correction" if ("訂正" in title or "差し替え" in title) else "notice"
-        found.append({"title":title or context,"url":href,"kind":kind})
-    # de-duplicate links
-    unique={x["url"]:x for x in found}
-    return list(unique.values())
-
-def download_pdf(item):
-    url=item["url"]
-    name=hashlib.sha256(url.encode()).hexdigest()[:16]+".pdf"
-    path=PDF_DIR/name
-    if not path.exists():
-        r=requests.get(url,headers=HEADERS,timeout=60)
-        r.raise_for_status()
-        if not r.content.startswith(b"%PDF"):
-            raise ValueError("PDF response did not look like a PDF: "+url)
-        path.write_bytes(r.content)
-    return path
-
-def extract_pdf_text(path):
-    try:
-        import pdfplumber
-    except ImportError:
-        raise RuntimeError("Install dependencies: pip install requests beautifulsoup4 pdfplumber")
-    chunks=[]
-    with pdfplumber.open(str(path)) as pdf:
-        for page in pdf.pages:
-            txt=page.extract_text() or ""
-            if txt: chunks.append(txt)
-            # Tables are rendered into text often, but append table cells too for recall
-            for table in page.extract_tables() or []:
-                for row in table or []:
-                    chunks.append(" | ".join((cell or "").replace("\n"," ") for cell in row))
-    return "\n".join(chunks)
-
-def parse_records(text, notice):
-    """Conservative row-ish parsing: retain raw context; extracted fields remain review-needed."""
-    lines=[re.sub(r"\s+"," ",x).strip() for x in text.splitlines()]
-    lines=[x for x in lines if x]
-    records=[]
-    # Join wrapped lines until a probable product row starts; heuristics depend on PDF layout.
-    # A record is created from lines containing GI terms, to avoid pretending all rows parsed perfectly.
-    for i,line in enumerate(lines):
-        hits=[term for term in GI_TERMS if term.lower() in line.lower()]
-        if not hits: continue
-        context=" ".join(lines[max(0,i-2):min(len(lines),i+3)])
-        # Common Japanese notice fields: product name, company, category, code, price.
-        company_match=re.search(r"([^\s|]{2,30}(?:株式会社|有限会社|合同会社))",context)
-        price_match=re.search(r"(?:[¥￥]\s*)?([\d,]{3,})(?:\s*円)?",line)
-        category_match=re.search(r"\b(A1|A2|B1|B2|C1|C2|R)\b",context,re.I)
-        product=line
-        # Strip likely table header-like content
-        if len(product)>220: product=product[:220]
-        source_hash=hashlib.sha256((notice["url"]+context).encode()).hexdigest()
-        records.append({
-            "id":source_hash[:16],
-            "product_name_candidate":product,
-            "manufacturer_candidate":company_match.group(1) if company_match else None,
-            "insurance_category_candidate":category_match.group(1).upper() if category_match else None,
-            "price_yen_candidate":int(price_match.group(1).replace(",","")) if price_match else None,
-            "gi_terms_matched":hits,
-            "effective_date_candidate":None,
-            "notice_title":notice["title"],
-            "notice_type":notice["kind"],
-            "source_url":notice["url"],
-            "source_context":context,
-            "source_pdf":str(pathlib.Path("source_pdfs") / (hashlib.sha256(notice["url"].encode()).hexdigest()[:16]+".pdf")),
-            "review_status":"needs_review",
-            "collected_at":datetime.datetime.now(datetime.timezone.utc).isoformat()
-        })
-    return records
-
+"""Table-first parser for MHLW medical-device insurance notice PDFs. Candidates require review."""
+import re,json,pathlib,hashlib,datetime,unicodedata
+import pdfplumber
+PDF_DIR=pathlib.Path("data/source_pdfs"); OUT=pathlib.Path("data")
+TERMS=["内視鏡","消化器","胆道","胆管","膵","胃","食道","大腸","十二指腸","ERCP","EUS","ESD","EMR","EST","ステント","ドレナージ","消化管","生検","止血","結石","乳頭","ガイドワイヤ","スネア","バルーン","砕石","瘻孔","経鼻","PEG","PTBD","PTGBD"]
+ALIASES={
+"approval_number":["承認番号又は認証番号","承認番号","認証番号"],
+"sales_name":["販売名"],"product_name":["製品名","製品(販売)名","製品（販売）名"],
+"product_code":["製品コード","JANコード"],"applicant":["保険適用希望者","製造販売業者"],
+"function_category":["特定診療報酬算定医療機器の区分","機能区分"],
+"insurance_category":["決定区分","保険適用区分"],"price":["償還価格","材料価格","価格"]}
+def clean(x): return re.sub(r"\s+"," ",unicodedata.normalize("NFKC",str(x or ""))).strip()
+def norm(x): return re.sub(r"\s+","",clean(x)).replace("―","-")
+def find_headers(row):
+ cells=[clean(x) for x in row]; mapping={}
+ for field,aliases in ALIASES.items():
+  for i,c in enumerate(cells):
+   if any(norm(a) in norm(c) for a in aliases): mapping[field]=i;break
+ if "sales_name" not in mapping and "product_name" not in mapping:return None
+ return mapping
+def reiwa_date(text):
+ m=re.search(r"令和\s*([元\d]+)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",text)
+ if not m:return ""
+ y=1 if m.group(1)=="元" else int(m.group(1))
+ return f"{2018+y:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+def parse_table(table,notice,pdfname,page,date):
+ if not table:return []
+ hi=None; mapping=None
+ for i,row in enumerate(table[:5]):
+  mapping=find_headers(row or [])
+  if mapping:hi=i;break
+ if mapping is None:return []
+ out=[];carry={}
+ for row in table[hi+1:]:
+  cells=[clean(x) for x in (row or [])]
+  if not any(cells):continue
+  item={k:(cells[idx] if idx<len(cells) else "") for k,idx in mapping.items()}
+  for k in ["approval_number","sales_name","applicant","function_category","insurance_category"]:
+   if item.get(k):carry[k]=item[k]
+   elif k in carry:item[k]=carry[k]
+  if not (item.get("sales_name") or item.get("product_name")):continue
+  item.update({"effective_date":date,"notice_title":notice.get("title",pdfname),"notice_url":notice.get("url",""),"source_pdf":pdfname,"source_page":page,"raw_row":cells,"review_status":"needs_review"})
+  blob=" ".join(item.get(k,"") for k in ["sales_name","product_name","applicant","function_category"])
+  item["gi_terms_matched"]=[t for t in TERMS if t.lower() in blob.lower()]
+  # Compatibility aliases consumed by the existing merge_candidates.py
+  item["product_name_candidate"]=item.get("product_name") or item.get("sales_name") or ""
+  item["manufacturer_candidate"]=item.get("applicant") or ""
+  item["effective_date_candidate"]=item.get("effective_date") or ""
+  item["insurance_category_candidate"]=item.get("insurance_category") or ""
+  item["price_yen_candidate"]=item.get("price")
+  item["source_url"]=item.get("notice_url") or ""
+  item["collected_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
+  item["source_context"]=" | ".join(cells)
+  item["id"]=hashlib.sha256((notice.get("url","")+"|"+pdfname+"|"+str(page)+"|"+json.dumps(cells,ensure_ascii=False)).encode()).hexdigest()[:18]
+  out.append(item)
+ return out
 def main():
-    html=fetch_page(SOURCE_URL)
-    links=find_notice_links(html)
-    all_records=[]
-    errors=[]
-    for item in links:
-        try:
-            pdf=download_pdf(item)
-            text=extract_pdf_text(pdf)
-            records=parse_records(text,item)
-            all_records.extend(records)
-            print(f"[OK] {item['title']}: {len(records)} GI-term candidates")
-        except Exception as e:
-            errors.append({"title":item["title"],"url":item["url"],"error":str(e)})
-            print(f"[WARN] {item['title']}: {e}")
-    # De-duplicate by ID and sort newest/collected
-    unique={r["id"]:r for r in all_records}
-    payload={
-        "metadata":{"source_page":SOURCE_URL,"generated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                    "record_count":len(unique),"note":"Candidates require human verification; not an authoritative coding or price database."},
-        "records":list(unique.values())
-    }
-    (OUT/"gi_insurance_candidates.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
-    (OUT/"collection_errors.json").write_text(json.dumps(errors,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"Saved {len(unique)} candidate records to {OUT/'gi_insurance_candidates.json'}; errors={len(errors)}")
-
-if __name__=="__main__":
-    main()
+ OUT.mkdir(exist_ok=True); rows=[];gi=[];errors=[]
+ manifest_path=OUT/"source_manifest.json"
+ manifest=json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+ for pdf in sorted(PDF_DIR.glob("*.pdf")):
+  notice=manifest.get(pdf.name,{"title":pdf.name,"url":""})
+  try:
+   with pdfplumber.open(str(pdf)) as doc:
+    txt="\n".join(p.extract_text() or "" for p in doc.pages); date=reiwa_date(txt)
+    for n,page in enumerate(doc.pages,1):
+     for table in page.extract_tables() or []: rows.extend(parse_table(table,notice,pdf.name,n,date))
+  except Exception as e:errors.append({"pdf":pdf.name,"error":str(e)})
+ gi=[r for r in rows if r.get("gi_terms_matched")]
+ meta={"generated_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"parsed_rows":len(rows),"gi_candidates":len(gi),"note":"Auto-extracted candidate data; validate against cited source PDF."}
+ (OUT/"gi_insurance_candidates.json").write_text(json.dumps({"metadata":meta,"records":gi},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+ (OUT/"all_extracted_rows.json").write_text(json.dumps({"records":rows},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+ (OUT/"parser_errors.json").write_text(json.dumps(errors,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+ print(f"Extracted {len(rows)} rows; GI candidates {len(gi)}; errors {len(errors)}")
+if __name__=="__main__":main()
