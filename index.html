@@ -3,842 +3,206 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>GI Insurance Database</title>
-
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #0b1220;
-  --panel: #121d30;
-  --line: #26354d;
-  --text: #e8eef8;
-  --muted: #91a2bc;
-  --accent: #5eead4;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-header {
-  padding: 26px clamp(16px, 4vw, 40px);
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(120deg, #14233a, #0b1220);
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(22px, 4vw, 32px);
-}
-
-header p {
-  color: var(--muted);
-  margin: 8px 0 0;
-}
-
-main {
-  max-width: 1280px;
-  margin: auto;
-  padding: 24px clamp(12px, 3vw, 30px);
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.metric,
-.filters,
-.tablewrap {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.metric {
-  padding: 16px;
-}
-
-.metric small {
-  color: var(--muted);
-}
-
-.metric strong {
-  display: block;
-  font-size: 25px;
-  margin-top: 4px;
-}
-
-.filters {
-  padding: 14px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-input,
-select,
-button {
-  background: #0b1424;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  color: var(--text);
-  padding: 10px;
-  width: 100%;
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  background: #17334a;
-  border-color: #2c5667;
-}
-
-button:hover {
-  border-color: var(--accent);
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.actions button {
-  width: auto;
-}
-
-.tablewrap {
-  overflow: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 1000px;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-
-th {
-  color: #b8c9df;
-  background: #17243a;
-  position: sticky;
-  top: 0;
-}
-
-tbody tr:hover {
-  background: #17263b;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.tag {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: #20384b;
-  color: #b9f6ee;
-  font-size: 12px;
-}
-
-.family-row {
-  cursor: pointer;
-}
-
-.family-row td:first-child {
-  font-weight: 600;
-  color: #e8eef8;
-}
-
-.family-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.family-count {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: #20384b;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: normal;
-}
-
-.detail-row td {
-  padding: 0;
-  background: #0e1929;
-}
-
-.detail-container {
-  padding: 14px;
-}
-
-details summary {
-  cursor: pointer;
-  color: var(--accent);
-  padding: 8px 4px;
-  font-weight: 500;
-}
-
-details summary:hover {
-  color: #99fff0;
-}
-
-.variant-table {
-  min-width: 900px;
-  margin-top: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.variant-table th {
-  position: static;
-  background: #1a2b42;
-  font-size: 13px;
-}
-
-.variant-table td {
-  font-size: 13px;
-}
-
-.variant-table tr:last-child td {
-  border-bottom: none;
-}
-
-.source-link {
-  color: var(--accent);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.source-link:hover {
-  text-decoration: underline;
-}
-
-footer {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 14px 2px;
-}
-
-.empty {
-  text-align: center;
-  padding: 36px;
-  color: var(--muted);
-}
-
-@media (max-width: 700px) {
-  .filters {
-    grid-template-columns: 1fr;
-  }
-
-  .actions {
-    flex-wrap: wrap;
-  }
-}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26354d;--text:#e8eef8;--muted:#91a2bc;--accent:#5eead4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:26px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#14233a,#0b1220)}
+h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1280px;margin:auto;padding:24px clamp(12px,3vw,30px)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.metric,.filters,.tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.metric{padding:16px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:4px}
+.filters{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+input,select,button{background:#0b1424;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;width:100%;font:inherit}
+button{cursor:pointer;background:#17334a;border-color:#2c5667}button:hover{border-color:var(--accent)}
+.actions{display:flex;gap:8px;align-items:center}.actions button{width:auto}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1000px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#b8c9df;background:#17243a;position:sticky;top:0}
+tbody tr:hover{background:#17263b}.muted{color:var(--muted)}
+.tag{display:inline-block;padding:3px 8px;border-radius:99px;background:#20384b;color:#b9f6ee;font-size:12px}
+.family-row{cursor:pointer}.family-row td:first-child{font-weight:600;color:#e8eef8}
+.family-name{display:flex;align-items:center;gap:8px}.family-count{display:inline-block;padding:2px 7px;border-radius:99px;background:#20384b;color:var(--accent);font-size:11px;font-weight:normal}
+.detail-row td{padding:0;background:#0e1929}.detail-container{padding:14px}
+details summary{cursor:pointer;color:var(--accent);padding:8px 4px;font-weight:500}details summary:hover{color:#99fff0}
+.variant-table{min-width:900px;margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.variant-table th{position:static;background:#1a2b42;font-size:13px}.variant-table td{font-size:13px}.variant-table tr:last-child td{border-bottom:none}
+.source-link{color:var(--accent);text-decoration:none;white-space:nowrap}.source-link:hover{text-decoration:underline}
+footer{color:var(--muted);font-size:12px;margin:14px 2px}.empty{text-align:center;padding:36px;color:var(--muted)}
+.gi-review{color:#ffd58a}.gi-label{white-space:nowrap}
+@media(max-width:700px){.filters{grid-template-columns:1fr}.actions{flex-wrap:wrap}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h1>GI Insurance Database</h1>
-  <p>消化器領域・医療機器の保険適用情報を整理するための試作データベース</p>
-</header>
-
+<header><h1>GI Insurance Database</h1><p>消化器領域・医療機器の保険適用情報を整理するための試作データベース</p></header>
 <main>
-
 <section class="metrics">
-  <div class="metric">
-    <small>登録製品（バリエーション）</small>
-    <strong id="total">—</strong>
-  </div>
-
-  <div class="metric">
-    <small>メーカー数</small>
-    <strong id="makers">—</strong>
-  </div>
-
-  <div class="metric">
-    <small>保険適用区分</small>
-    <strong id="cats">—</strong>
-  </div>
-
-  <div class="metric">
-    <small>最終データ更新</small>
-    <strong id="updated" style="font-size:18px">—</strong>
-  </div>
+<div class="metric"><small>登録製品（バリエーション）</small><strong id="total">—</strong></div>
+<div class="metric"><small>メーカー数</small><strong id="makers">—</strong></div>
+<div class="metric"><small>保険適用区分</small><strong id="cats">—</strong></div>
+<div class="metric"><small>ファミリー数</small><strong id="families">—</strong></div>
+<div class="metric"><small>最終データ更新</small><strong id="updated" style="font-size:18px">—</strong></div>
 </section>
-
 <section class="filters">
-
-  <input
-    id="q"
-    placeholder="製品名・メーカー・機能区分・関連項目で検索"
-  >
-
-  <select id="maker">
-    <option value="">メーカー（すべて）</option>
-  </select>
-
-  <select id="category">
-    <option value="">区分（すべて）</option>
-  </select>
-
-  <select id="year">
-    <option value="">適用年（すべて）</option>
-  </select>
-
-  <div class="actions">
-    <button id="reset">条件リセット</button>
-    <button id="export">CSV出力</button>
-  </div>
-
+<input id="q" placeholder="製品名・メーカー・機能区分・関連項目で検索">
+<select id="maker"><option value="">メーカー（すべて）</option></select>
+<select id="category"><option value="">区分（すべて）</option></select>
+<select id="gi"><option value="">GI分類（すべて）</option></select>
+<select id="year"><option value="">適用年（すべて）</option></select>
+<div class="actions"><button id="reset">条件リセット</button><button id="export">CSV出力</button></div>
 </section>
-
 <section class="tablewrap">
-
-<table>
-<thead>
-<tr>
-  <th>製品ファミリー</th>
-  <th>メーカー</th>
-  <th>保険適用日</th>
-  <th>区分</th>
-  <th>機能区分</th>
-  <th>償還価格</th>
-  <th>GI分類</th>
-  <th>関連算定項目</th>
-  <th>出典</th>
-</tr>
-</thead>
-
-<tbody id="rows"></tbody>
-
-</table>
-
-<div id="empty" class="empty" hidden>
-  条件に一致するデータがありません。
-</div>
-
+<table><thead><tr>
+<th>製品ファミリー</th><th>メーカー</th><th>保険適用日</th><th>区分</th><th>機能区分</th><th>償還価格</th><th>GI分類</th><th>関連算定項目</th><th>出典</th>
+</tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" class="empty" hidden>条件に一致するデータがありません。</div>
 </section>
-
-<footer>
-  試作版。掲載情報は必ず公的通知・原資料で確認してください。
-  GI分類は整理用タグであり、公式分類ではありません。
-</footer>
-
+<footer>試作版。掲載情報は必ず公的通知・原資料で確認してください。GI分類は製品名・関連項目等に基づく整理用タグであり、公式分類ではありません。「要確認」は自動判定の確度が低い項目です。</footer>
 </main>
-
 <script>
+let all=[];
+const $=id=>document.getElementById(id);
+const fields=["product_name","manufacturer","insurance_start_date","category","function_category","reimbursement_price","gi_taxonomy","related_billing_item","source_url"];
+const fmtPrice=v=>v==null||v===""?"—":Number(v).toLocaleString("ja-JP")+"円";
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function unique(key){return [...new Set(all.map(x=>x[key]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"ja"));}
+function fillSelect(id,key){const select=$(id);unique(key).forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option);});}
+function updateMetrics(){
+$("total").textContent=all.length;$("makers").textContent=unique("manufacturer").length;$("cats").textContent=unique("category").length;
+$("updated").textContent=all.reduce((max,x)=>x.updated_at&&x.updated_at>max?x.updated_at:max,"—");
+$("families").textContent=buildGroups(all).length;
+}
 
-let all = [];
+/* 製品名を正規化してシリーズ名を抽出。メーカー未記載のデータも名称側でまとめる。 */
+function getFamilyName(name){
+let s=String(name||"名称不明").normalize("NFKC").toLowerCase();
+s=s.replace(/\b\d{13}\b/g," "); // JANコード
+s=s.replace(/\b(?:lot|serial|sn|ref)\s*[:#-]?\s*[a-z0-9-]+\b/gi," ");
+s=s.replace(/\([^)]*\)/g," ").replace(/（[^）]*）/g," ");
+s=s.replace(/\b\d+(?:\.\d+)?\s*(?:mm|cm|fr|f|inch|in)\b/gi," ");
+s=s.replace(/\d+(?:\.\d+)?\s*[x×＊*]\s*\d+(?:\.\d+)?(?:\s*[x×＊*]\s*\d+(?:\.\d+)?)?/gi," ");
+s=s.replace(/\b\d+(?:\.\d+)?\s*(?:mm|cm|fr|f)\b/gi," ");
+s=s.replace(/\b(?:straight|ストレート型|カーブ型|ベアステント|bare\s*stent|dissection)\b/gi," ");
+s=s.replace(/[［］【】〔〕]/g," ");
+s=s.replace(/[・,，:：/／_-]+/g," ");
+s=s.replace(/\s+\d+$/g," ");
+s=s.replace(/\s+/g," ").trim();
+return s||"名称不明";
+}
 
-const $ = id => document.getElementById(id);
-
-const fields = [
-  "product_name",
-  "manufacturer",
-  "insurance_start_date",
-  "category",
-  "function_category",
-  "reimbursement_price",
-  "gi_taxonomy",
-  "related_billing_item",
-  "source_url"
+/* GI分類は保守的なキーワード判定。明確な関連がないものは要確認に回す。
+   元データの既存分類も参照しつつ、判定語の優先順位を固定して誤分類を抑える。 */
+function classifyGI(x){
+const raw=[x.product_name,x.related_billing_item,x.function_category,x.gi_taxonomy,x.category].filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
+const name=String(x.product_name||"").normalize("NFKC").toLowerCase();
+const existing=String(x.gi_taxonomy||"").trim();
+const rules=[
+{label:"胆膵",terms:["胆管","胆道","膵管","膵臓","膵","胆","erCP".toLowerCase(),"ercp","ptbd","胆嚢","胆のう","乳頭","胆石","胆道鏡","膵石","膵炎"]},
+{label:"上部消化管",terms:["食道","胃","十二指腸","上部消化管","胃瘻","peg","胃瘻造設","食道静脈瘤","胃静脈瘤","胃内","esd","emr","evar"]},
+{label:"下部消化管",terms:["大腸","結腸","直腸","肛門","下部消化管","colonoscopy","大腸内視鏡","痔核","腸管","回腸","盲腸"]},
+{label:"消化器内視鏡（汎用）",terms:["内視鏡","endoscope","endoscopy","eus","超音波内視鏡","内視鏡用","内視鏡下","内視鏡処置","スコープ","生検鉗子","内視鏡鉗子"]},
+{label:"消化器外科・腹腔鏡",terms:["腹腔鏡","消化器外科","胃切除","腸切除","吻合","腹部手術","腹腔内","腹壁"]},
+{label:"泌尿器",terms:["尿管","尿道","膀胱","腎","ウレテロ","uretero","泌尿器","尿路","前立腺"]},
+{label:"循環器",terms:["冠動脈","心臓","血管","循環器","カテーテルアブレーション","心血管","大動脈","vascular"]},
+{label:"呼吸器",terms:["気管","気管支","肺","呼吸器","bronch","胸腔","気道"]},
+{label:"整形外科",terms:["骨","関節","脊椎","整形","髄内釘","人工関節","骨折"]},
+{label:"眼科",terms:["眼","眼科","網膜","白内障","眼内"]},
+{label:"歯科",terms:["歯","歯科","口腔"]},
+{label:"透析・腎臓",terms:["透析","血液透析","腹膜透析","シャント","腎臓"]},
+{label:"その他・全身用途",terms:["輸液","注射","採血","創傷","ドレーン","縫合","止血","吸引","電気手術","麻酔","感染","皮膚","一般外科"]}
 ];
-
-const fmtPrice = v =>
-  v == null || v === ""
-    ? "—"
-    : Number(v).toLocaleString("ja-JP") + "円";
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[ch]));
+/* 明確な領域キーワードで分類。分類済みの既存値が明瞭なGIタグなら補助情報として保持。 */
+for(const rule of rules){if(rule.terms.some(term=>raw.includes(term)))return rule.label;}
+if(existing && /内視鏡|胆膵|上部消化管|下部消化管|消化器/.test(existing))return existing;
+if(existing && /泌尿器|循環器|呼吸器|整形外科|眼科|歯科|透析/.test(existing))return existing;
+return "要確認";
 }
-
-function unique(key) {
-  return [
-    ...new Set(
-      all.map(x => x[key]).filter(Boolean)
-    )
-  ].sort((a, b) => String(a).localeCompare(String(b), "ja"));
-}
-
-function fillSelect(id, key) {
-  const select = $(id);
-
-  unique(key).forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    select.append(option);
-  });
-}
-
-function updateMetrics() {
-  $("total").textContent = all.length;
-
-  $("makers").textContent =
-    unique("manufacturer").length;
-
-  $("cats").textContent =
-    unique("category").length;
-
-  $("updated").textContent = all.reduce(
-    (max, x) =>
-      x.updated_at && x.updated_at > max
-        ? x.updated_at
-        : max,
-    "—"
-  );
-}
-
-/*
- * 製品名からファミリー名を作成する。
- *
- * 例:
- * eyeMAX Slim (2090MM2.8)
- * eyeMAX Slim (2200MM2.8C)
- *
- * ↓
- *
- * eyeMAX Slim
- *
- * サイズ・型番と思われる括弧部分のみ除去。
- */
-function getFamilyName(name) {
-  let result = String(name || "名称不明");
-
-  result = result.replace(
-    /\s*[\(（][^()（）]*(?:MM|mm|M\d|[0-9]{3,})[^()（）]*[\)）]/g,
-    ""
-  );
-
-  return result.trim() || "名称不明";
-}
-
-function filtered() {
-  const q = $("q").value.toLowerCase();
-
-  return all.filter(x => {
-
-    const searchFields = [
-      "product_name",
-      "manufacturer",
-      "function_category",
-      "related_billing_item",
-      "gi_taxonomy",
-      "category",
-      "product_code",
-      "approval_number"
-    ];
-
-    const matchesQuery =
-      !q ||
-      searchFields.some(key =>
-        String(x[key] || "").toLowerCase().includes(q)
-      );
-
-    const matchesMaker =
-      !$("maker").value ||
-      x.manufacturer === $("maker").value;
-
-    const matchesCategory =
-      !$("category").value ||
-      x.category === $("category").value;
-
-    const matchesYear =
-      !$("year").value ||
-      (x.insurance_start_date || "")
-        .startsWith($("year").value);
-
-    return (
-      matchesQuery &&
-      matchesMaker &&
-      matchesCategory &&
-      matchesYear
-    );
-  });
-}
-
-function createSourceLink(url) {
-  if (!url) {
-    return document.createTextNode("—");
-  }
-
-  const a = document.createElement("a");
-
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.textContent = "通知・原資料";
-  a.className = "source-link";
-
-  return a;
-}
-
-function createTag(value) {
-  const span = document.createElement("span");
-
-  span.className = "tag";
-  span.textContent = value || "—";
-
-  return span;
-}
-
-function render() {
-  const data = filtered();
-
-  $("rows").innerHTML = "";
-
-  /*
-   * メーカー + 製品ファミリー名でグループ化
-   */
-  const groups = new Map();
-
-  data.forEach(x => {
-
-    const family = getFamilyName(x.product_name);
-
-    const key =
-      `${x.manufacturer || ""}|||${family}`;
-
-    if (!groups.has(key)) {
-      groups.set(key, {
-        family,
-        manufacturer: x.manufacturer || "",
-        records: []
-      });
-    }
-
-    groups.get(key).records.push(x);
-  });
-
-  /*
-   * 親行と詳細行を描画
-   */
-  groups.forEach(group => {
-
-    const records = group.records;
-    const first = records[0];
-
-    /*
-     * 親行
-     */
-    const parent = document.createElement("tr");
-
-    parent.className = "family-row";
-
-    const familyCell = document.createElement("td");
-
-    const familyName = document.createElement("div");
-    familyName.className = "family-name";
-
-    const nameText = document.createElement("span");
-    nameText.textContent = group.family;
-
-    const count = document.createElement("span");
-    count.className = "family-count";
-    count.textContent = `${records.length} variants`;
-
-    familyName.append(nameText, count);
-    familyCell.append(familyName);
-
-    parent.append(familyCell);
-
-    const makerCell = document.createElement("td");
-    makerCell.textContent = group.manufacturer || "—";
-    parent.append(makerCell);
-
-    const dateCell = document.createElement("td");
-    dateCell.textContent =
-      first.insurance_start_date || "—";
-    parent.append(dateCell);
-
-    const categoryCell = document.createElement("td");
-    categoryCell.append(createTag(first.category));
-    parent.append(categoryCell);
-
-    const functionCell = document.createElement("td");
-    functionCell.textContent =
-      first.function_category || "—";
-    parent.append(functionCell);
-
-    const priceCell = document.createElement("td");
-    priceCell.textContent =
-      fmtPrice(first.reimbursement_price);
-    parent.append(priceCell);
-
-    const giCell = document.createElement("td");
-    giCell.textContent =
-      first.gi_taxonomy || "—";
-    parent.append(giCell);
-
-    const billingCell = document.createElement("td");
-    billingCell.textContent =
-      first.related_billing_item || "—";
-    parent.append(billingCell);
-
-    const sourceCell = document.createElement("td");
-    sourceCell.append(
-      createSourceLink(first.source_url)
-    );
-    parent.append(sourceCell);
-
-    $("rows").append(parent);
-
-    /*
-     * 詳細行
-     */
-    const detailRow = document.createElement("tr");
-
-    detailRow.className = "detail-row";
-
-    const detailCell = document.createElement("td");
-
-    detailCell.colSpan = fields.length;
-
-    const container = document.createElement("div");
-
-    container.className = "detail-container";
-
-    const details = document.createElement("details");
-
-    const summary = document.createElement("summary");
-
-    summary.textContent =
-      `サイズ・型番の詳細を表示（${records.length}件）`;
-
-    details.append(summary);
-
-    const table = document.createElement("table");
-
-    table.className = "variant-table";
-
-    const thead = document.createElement("thead");
-
-    thead.innerHTML = `
-      <tr>
-        <th>製品名・サイズ</th>
-        <th>製品コード</th>
-        <th>承認番号</th>
-        <th>保険適用日</th>
-        <th>区分</th>
-        <th>機能区分</th>
-        <th>償還価格</th>
-        <th>出典</th>
-      </tr>
-    `;
-
-    table.append(thead);
-
-    const tbody = document.createElement("tbody");
-
-    records.forEach(x => {
-
-      const tr = document.createElement("tr");
-
-      const values = [
-        x.product_name || "—",
-        x.product_code || "—",
-        x.approval_number || "—",
-        x.insurance_start_date || "—",
-        x.category || "—",
-        x.function_category || "—",
-        fmtPrice(x.reimbursement_price)
-      ];
-
-      values.forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.append(td);
-      });
-
-      const sourceTd = document.createElement("td");
-
-      sourceTd.append(
-        createSourceLink(x.source_url)
-      );
-
-      tr.append(sourceTd);
-
-      tbody.append(tr);
-    });
-
-    table.append(tbody);
-
-    details.append(table);
-
-    container.append(details);
-
-    detailCell.append(container);
-
-    detailRow.append(detailCell);
-
-    $("rows").append(detailRow);
-  });
-
-  $("empty").hidden = data.length !== 0;
-}
-
-/*
- * CSV出力
- *
- * CSVはファミリーでまとめず、
- * 個別バリエーションを維持して出力。
- */
-function exportCsv() {
-
-  const data = filtered();
-
-  const csv = [
-    fields.join(","),
-
-    ...data.map(x =>
-      fields.map(key => {
-
-        let value = x[key];
-
-        if (key === "reimbursement_price") {
-          value = x[key];
-        }
-
-        return '"' +
-          String(value ?? "").replace(/"/g, '""') +
-          '"';
-
-      }).join(",")
-    )
-
-  ].join("\r\n");
-
-  const blob = new Blob(
-    ["\ufeff" + csv],
-    { type: "text/csv;charset=utf-8" }
-  );
-
-  const a = document.createElement("a");
-
-  a.href = URL.createObjectURL(blob);
-
-  a.download = "gi_insurance_filtered.csv";
-
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-}
-
-/*
- * データ読み込み
- */
-fetch("./data.json")
-  .then(response => {
-    if (!response.ok) {
-      throw new Error("data.json loading failed");
-    }
-
-    return response.json();
-  })
-
-  .then(data => {
-
-    all = data.records || [];
-
-    updateMetrics();
-
-    fillSelect("maker", "manufacturer");
-
-    fillSelect("category", "category");
-
-    unique("insurance_start_date")
-      .map(value => value.slice(0, 4))
-      .filter(Boolean)
-      .filter((value, index, array) =>
-        array.indexOf(value) === index
-      )
-      .sort()
-      .forEach(value => {
-
-        const option = document.createElement("option");
-
-        option.value = value;
-        option.textContent = value;
-
-        $("year").append(option);
-      });
-
-    render();
-  })
-
-  .catch(error => {
-
-    console.error(error);
-
-    $("empty").hidden = false;
-
-    $("empty").textContent =
-      "data.jsonを読み込めません。READMEを確認してください。";
-  });
-
-/*
- * 検索・フィルター
- */
-["q", "maker", "category", "year"].forEach(id => {
-
-  $(id).addEventListener(
-    id === "q" ? "input" : "change",
-    render
-  );
+function enrich(x){return {...x,_family:getFamilyName(x.product_name),_gi:classifyGI(x)};}
+function buildGroups(records){
+const groups=new Map();
+records.map(enrich).forEach(x=>{
+const maker=String(x.manufacturer||"").normalize("NFKC").trim();
+const family=x._family;
+/* メーカー不明時は空メーカー同士の名称一致でグループ化。 */
+const key=`${maker}|||${family}`;
+if(!groups.has(key))groups.set(key,{family,manufacturer:maker,records:[]});
+groups.get(key).records.push(x);
 });
-
-/*
- * リセット
- */
-$("reset").onclick = () => {
-
-  ["q", "maker", "category", "year"].forEach(id => {
-    $(id).value = "";
-  });
-
-  render();
-};
-
-/*
- * CSV出力
- */
-$("export").onclick = exportCsv;
-
+return [...groups.values()].map(group=>{
+group.records.sort((a,b)=>String(b.insurance_start_date||"").localeCompare(String(a.insurance_start_date||"")));
+group.latestDate=group.records[0]?.insurance_start_date||"";
+return group;
+}).sort((a,b)=>String(b.latestDate).localeCompare(String(a.latestDate)));
+}
+function filtered(){
+const q=$("q").value.toLowerCase().trim();
+return all.filter(x=>{
+const searchFields=["product_name","manufacturer","function_category","related_billing_item","gi_taxonomy","category","product_code","approval_number"];
+const matchesQuery=!q||searchFields.some(key=>String(x[key]||"").toLowerCase().includes(q));
+const matchesMaker=!$("maker").value||x.manufacturer===$("maker").value;
+const matchesCategory=!$("category").value||x.category===$("category").value;
+const matchesGI=!$("gi").value||classifyGI(x)===$("gi").value;
+const matchesYear=!$("year").value||(x.insurance_start_date||"").startsWith($("year").value);
+return matchesQuery&&matchesMaker&&matchesCategory&&matchesGI&&matchesYear;
+});
+}
+function createSourceLink(url){
+if(!url)return document.createTextNode("—");
+const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="通知・原資料";a.className="source-link";return a;
+}
+function createTag(value){const span=document.createElement("span");span.className="tag";span.textContent=value||"—";return span;}
+function render(){
+const data=filtered();$("rows").innerHTML="";
+const groups=buildGroups(data);
+groups.forEach(group=>{
+const records=group.records;const first=records[0];const parent=document.createElement("tr");parent.className="family-row";
+const familyCell=document.createElement("td");const familyName=document.createElement("div");familyName.className="family-name";
+const nameText=document.createElement("span");nameText.textContent=group.family;
+const count=document.createElement("span");count.className="family-count";count.textContent=`${records.length} variants`;
+familyName.append(nameText,count);familyCell.append(familyName);parent.append(familyCell);
+const makerCell=document.createElement("td");makerCell.textContent=group.manufacturer||"—";parent.append(makerCell);
+const dateCell=document.createElement("td");dateCell.textContent=group.latestDate||"—";parent.append(dateCell);
+const categoryCell=document.createElement("td");categoryCell.append(createTag(first.category));parent.append(categoryCell);
+const functionCell=document.createElement("td");functionCell.textContent=first.function_category||"—";parent.append(functionCell);
+const priceCell=document.createElement("td");priceCell.textContent=fmtPrice(first.reimbursement_price);parent.append(priceCell);
+const giCell=document.createElement("td");giCell.textContent=first._gi||classifyGI(first);if(giCell.textContent==="要確認")giCell.className="gi-review";parent.append(giCell);
+const billingCell=document.createElement("td");billingCell.textContent=first.related_billing_item||"—";parent.append(billingCell);
+const sourceCell=document.createElement("td");sourceCell.append(createSourceLink(first.source_url));parent.append(sourceCell);
+$("rows").append(parent);
+const detailRow=document.createElement("tr");detailRow.className="detail-row";const detailCell=document.createElement("td");detailCell.colSpan=fields.length;
+const container=document.createElement("div");container.className="detail-container";const details=document.createElement("details");const summary=document.createElement("summary");
+summary.textContent=`サイズ・型番の詳細を表示（${records.length}件）`;details.append(summary);
+const table=document.createElement("table");table.className="variant-table";
+const thead=document.createElement("thead");thead.innerHTML=`<tr><th>製品名・サイズ</th><th>製品コード</th><th>承認番号</th><th>保険適用日</th><th>区分</th><th>機能区分</th><th>償還価格</th><th>GI分類</th><th>出典</th></tr>`;table.append(thead);
+const tbody=document.createElement("tbody");
+records.forEach(x=>{const tr=document.createElement("tr");const values=[x.product_name||"—",x.product_code||"—",x.approval_number||"—",x.insurance_start_date||"—",x.category||"—",x.function_category||"—",fmtPrice(x.reimbursement_price),x._gi||classifyGI(x)];
+values.forEach(value=>{const td=document.createElement("td");td.textContent=value;if(value==="要確認")td.className="gi-review";tr.append(td);});
+const sourceTd=document.createElement("td");sourceTd.append(createSourceLink(x.source_url));tr.append(sourceTd);tbody.append(tr);});
+table.append(tbody);details.append(table);container.append(details);detailCell.append(container);detailRow.append(detailCell);$("rows").append(detailRow);
+});
+$("empty").hidden=data.length!==0;
+}
+function exportCsv(){
+const data=filtered().sort((a,b)=>String(b.insurance_start_date||"").localeCompare(String(a.insurance_start_date||"")));
+const exportFields=[...fields,"gi_classification_auto"];
+const csv=[exportFields.join(","),...data.map(x=>exportFields.map(key=>{
+const value=key==="gi_classification_auto"?classifyGI(x):x[key];
+return '"'+String(value??"").replace(/"/g,'""')+'"';
+}).join(","))].join("\r\n");
+const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gi_insurance_filtered.csv";a.click();URL.revokeObjectURL(a.href);
+}
+fetch("./data.json").then(response=>{if(!response.ok)throw new Error("data.json loading failed");return response.json();})
+.then(data=>{
+all=data.records||[];updateMetrics();fillSelect("maker","manufacturer");fillSelect("category","category");
+[...new Set(all.map(x=>(x.insurance_start_date||"").slice(0,4)).filter(Boolean))].sort().forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;$("year").append(option);});
+[...new Set(all.map(x=>classifyGI(x)))].sort((a,b)=>a.localeCompare(b,"ja")).forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;$("gi").append(option);});
+render();
+}).catch(error=>{console.error(error);$("empty").hidden=false;$("empty").textContent="data.jsonを読み込めません。READMEを確認してください。";});
+["q","maker","category","gi","year"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+$("reset").onclick=()=>{["q","maker","category","gi","year"].forEach(id=>{$(id).value="";});render();};
+$("export").onclick=exportCsv;
 </script>
-
 </body>
 </html>
